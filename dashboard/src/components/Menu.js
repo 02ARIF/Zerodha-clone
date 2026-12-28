@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 import { Link } from "react-router-dom";
 
 const Menu = () => {
@@ -10,6 +10,24 @@ const Menu = () => {
   };
   const handleProfileClick = (index) => {
     setIsProflieDropdownOpen(!isProflieDropdownOpen);
+  };
+  const [user, setUser] = useState({ username: "", email: "" });
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:3002/me", { withCredentials: true })
+      .then((res) => setUser(res.data))
+      .catch((err) => console.log(err.message));
+  }, []);
+
+  const initials = user.username.slice(0, 2).toUpperCase();
+  const handleLogout = async () => {
+    await axios.post(
+      "http://localhost:3002/logout",
+      {},
+      { withCredentials: true },
+    );
+    window.location.href = "http://localhost:3000/login";
   };
   const menuClass = "menu";
   const activeMenuClass = "menu selected";
@@ -87,11 +105,29 @@ const Menu = () => {
           </Link>
         </ul>
         <hr />
-        <div className="profile" onClick={handleProfileClick}>
-          <div className="avatar">ZU</div>
-          <p className="username">USERID</p>
+        <div
+          className="profile-wrapper"
+          onMouseLeave={() => setIsProflieDropdownOpen(false)}
+        >
+          <div
+            className="profile-wrapper"
+            onMouseLeave={() => setIsProflieDropdownOpen(false)}
+          >
+            <div className="profile" onClick={handleProfileClick}>
+              <div className="avatar">{initials}</div>
+              <p className="username">{user.username} ▾</p>
+            </div>
+            {isProflieDropdownOpen && (
+              <div className="profile-dropdown">
+                <div className="profile-info">
+                  <strong>Username : {user.username}</strong>
+                  <span>Email: {user.email}</span>
+                </div>
+                <button onClick={handleLogout}>Logout</button>
+              </div>
+            )}
+          </div>
         </div>
-        {isProflieDropdownOpen}
       </div>
     </div>
   );

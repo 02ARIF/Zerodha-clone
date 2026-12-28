@@ -1,10 +1,20 @@
-import React from "react";
-
+import { useState,useEffect } from "react";
+import axios from "axios";
 const Summary = () => {
+  const [user, setUser] = useState({ username: "", email: "" });
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:3002/me", { withCredentials: true })
+      .then((res) => setUser(res.data))
+      .catch((err) => console.log(err.message));
+  }, []);
+
+  // const initials = user.username.slice(0, 2).toUpperCase();
   return (
     <>
       <div className="username">
-        <h6>Hi, User!</h6>
+        <h6>Hi, {<strong>{user.username}</strong>}</h6>
         <hr className="divider" />
       </div>
 

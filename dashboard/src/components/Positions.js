@@ -4,7 +4,7 @@ import axios from "axios";
 const Positions = () => {
   const [allPostions,setAllPositions] = useState([])
   useEffect(()=>{
-    axios.get("http://localhost:3002/allPostions").then((res)=>{
+    axios.get("http://localhost:3002/allPostions", { withCredentials: true }).then((res)=>{
       setAllPositions(res.data)
     })
   },[])
@@ -24,7 +24,7 @@ const Positions = () => {
             <th>Chg.</th>
           </tr>
           {allPostions.map((stock, index) => {
-            const curValue = stock.price - stock.qty;
+            const curValue = stock.price * stock.qty;
             const isProfit = curValue - stock.avg * stock.qty >= 0;
             const profclass = isProfit ? "profit" : "loss";
             const dayClass = stock.isLoss ? "loss" : "profit";

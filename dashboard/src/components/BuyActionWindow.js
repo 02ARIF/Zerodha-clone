@@ -15,7 +15,7 @@ const BuyActionWindow = ({ uid }) => {
         qty: Number(stockQuantity),
         price: Number(stockPrice),
         mode: "BUY",
-      });
+      },{ withCredentials: true });
       closeBuyWindow();
     } catch (err) {
       console.log("Order error:", err.message);

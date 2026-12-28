@@ -843,3 +843,38 @@ hr {
 }
 
 
+.profile-wrapper { position: relative; cursor: pointer; }
+
+.profile-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  min-width: 140px;
+  padding: 6px 0;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  z-index: 100;
+}
+
+.profile-dropdown button {
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-dropdown button:hover { background: #fff1ec; color: #ff5722; }
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px 10px;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+}
+
+.profile-info span { font-size: 12px; color: #888; }

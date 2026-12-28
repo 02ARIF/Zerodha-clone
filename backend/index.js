@@ -7,10 +7,14 @@ const { OrdersModel } = require("./model/OrdersModel");
 const PORT = process.env.PORT || 3002;
 const url = process.env.MONGO_URL;
 const app = express();
+const session = require("express-session");
+const passport = require("passport");
+const { UserModel } = require("./model/UserModel");
 const bodyParser = require("body-parser");
 const cors = require("cors");
-app.use(cors());
+app.use(cors({ origin: ["http://localhost:3000", "http://localhost:3001"], credentials: true }));
 app.use(bodyParser.json());
+
 // app.get("/addHoldings", async (req, res) => {
 //   let tempHoldings = [
 //     {
@@ -176,31 +180,79 @@ app.use(bodyParser.json());
 //   });
 //   res.send("Done!");
 // });
+app.use(session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, maxAge: 24 * 60 * 60 * 1000 },
+}));
+app.use(passport.initialize());
+app.use(passport.session());
 
-app.get("/allHoldings", async (req, res) => {
-  let allHoldings = await HoldingsModel.find({});
-  res.json(allHoldings);
+passport.use(UserModel.createStrategy());
+passport.serializeUser(UserModel.serializeUser());
+passport.deserializeUser(UserModel.deserializeUser());
+
+app.post("/signup", async (req, res) => {
+  try {
+    const { username, email, password } = req.body;
+    if (!password || password.length < 8) {
+      return res.status(400).json({ message: "Password 8+ characters ka rakho" });
+    }
+    await UserModel.register(new UserModel({ username, email }), password);
+    res.status(201).json({ message: "Signup successful" });
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
 });
-app.get("/allPostions", async (req, res) => {
-  let allPostion = await PositionsModel.find({});
-  res.json(allPostion);
+app.post("/login", passport.authenticate("local"), (req, res) => {
+  res.json({ message: "Login successful", username: req.user.username });
 });
 
-app.post("/newOrder", async (req, res) => {
-  let newOrder = new OrdersModel({
-    name: req.body.name,
-    qty: req.body.qty,
-    price: req.body.price,
-    mode: req.body.mode,
+app.get("/me", (req, res) => {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ message: "Login required" });
+  }
+  res.json({ username: req.user.username, email: req.user.email });
+});
+
+app.post("/logout", (req, res, next) => {
+  req.logout((err) => {
+    if (err) return next(err);
+    res.json({ message: "Logged out" });
   });
-
-  newOrder.save();
-
-  res.send("Order saved!");
 });
 
-app.listen(3002, () => {
-  console.log("App Started");
-  mongoose.connect(url);
-  console.log("DB Connected");
+
+
+const isLoggedIn = (req, res, next) => {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ message: "Login required" });
+  }
+  next();
+};
+
+app.get("/allHoldings", isLoggedIn, async (req, res) => {
+  res.json(await HoldingsModel.find({}));
 });
+
+app.get("/allPostions", isLoggedIn, async (req, res) => {
+  res.json(await PositionsModel.find({}));
+});
+
+app.post("/newOrder", isLoggedIn, async (req, res) => {
+  const { name, qty, price, mode } = req.body;
+  await OrdersModel.create({ userId: req.user._id, name, qty, price, mode });
+  res.status(201).json({ message: "Order saved!" });
+});
+
+app.get("/myOrders", isLoggedIn, async (req, res) => {
+  res.json(await OrdersModel.find({ userId: req.user._id }));
+});
+
+mongoose.connect(url)
+  .then(() => {
+    console.log("DB Connected");
+    app.listen(PORT, () => console.log("App Started"));
+  })
+  .catch((err) => console.log(err));
