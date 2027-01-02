@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import { API, FRONTEND } from "../config";
 
 const Menu = () => {
   const [selectedMenu, setselectedMenu] = useState(0);
@@ -15,7 +16,7 @@ const Menu = () => {
 
   useEffect(() => {
     axios
-      .get("http://localhost:3002/me", { withCredentials: true })
+      .get(`${API}/me`, { withCredentials: true })
       .then((res) => setUser(res.data))
       .catch((err) => console.log(err.message));
   }, []);
@@ -23,11 +24,11 @@ const Menu = () => {
   const initials = user.username.slice(0, 2).toUpperCase();
   const handleLogout = async () => {
     await axios.post(
-      "http://localhost:3002/logout",
+      `${API}/logout`,
       {},
       { withCredentials: true },
     );
-    window.location.href = "http://localhost:3000/login";
+    window.location.href = `${FRONTEND}/login`;
   };
   const menuClass = "menu";
   const activeMenuClass = "menu selected";

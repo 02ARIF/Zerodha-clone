@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-
+import { API, FRONTEND } from "../config";
 import Dashboard from "./Dashboard";
 import TopBar from "./TopBar";
 
@@ -9,10 +9,10 @@ const Home = () => {
 
   useEffect(() => {
     axios
-      .get("http://localhost:3002/me", { withCredentials: true })
+      .get(`${API}/me`, { withCredentials: true })
       .then(() => setIsChecking(false))
       .catch(() => {
-        window.location.href = "http://localhost:3000/login";
+        window.location.href = `${FRONTEND}/login`;
       });
   }, []);
 

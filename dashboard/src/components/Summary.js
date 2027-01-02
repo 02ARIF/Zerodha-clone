@@ -1,11 +1,12 @@
 import { useState,useEffect } from "react";
 import axios from "axios";
+import { API } from "../config";
 const Summary = () => {
   const [user, setUser] = useState({ username: "", email: "" });
 
   useEffect(() => {
     axios
-      .get("http://localhost:3002/me", { withCredentials: true })
+      .get(`${API}/me`, { withCredentials: true })
       .then((res) => setUser(res.data))
       .catch((err) => console.log(err.message));
   }, []);

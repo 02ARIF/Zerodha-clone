@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 // import { positions } from "../data/data";
 import axios from "axios";
+import { API } from "../config";
 import { VerticalGraph } from "./VerticalGraph";
 const Positions = () => {
   const [allPostions,setAllPositions] = useState([])
   useEffect(()=>{
-    axios.get("http://localhost:3002/allPostions", { withCredentials: true }).then((res)=>{
+    axios.get(`${API}/allPostions`, { withCredentials: true }).then((res)=>{
       setAllPositions(res.data)
     })
   },[]);

@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-
+import { API } from "../config";
 const Orders = () => {
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
     axios
-      .get("http://localhost:3002/myOrders", { withCredentials: true })
+      .get(`${API}/myOrders`, { withCredentials: true })
       .then((res) => setOrders(res.data))
       .catch((err) => console.log(err.message));
   }, []);

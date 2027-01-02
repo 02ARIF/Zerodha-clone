@@ -1,8 +1,8 @@
 import { useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import { API,DASHBOARD } from "../../config";
 
-const API = "http://localhost:3002";
 
 function SignUp({ isLogin = false }) {
   const [form, setForm] = useState({ username: "", email: "", password: "" });
@@ -16,7 +16,7 @@ function SignUp({ isLogin = false }) {
     try {
       if (!isLogin) await axios.post(`${API}/signup`, form);
       await axios.post(`${API}/login`, form, { withCredentials: true });
-      window.location.href = "http://localhost:3001"; // dashboard
+      window.location.href = DASHBOARD; // dashboard
     } catch (err) {
       setError(err.response?.data?.message || "Check Your username or password");
     }

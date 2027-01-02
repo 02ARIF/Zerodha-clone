@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { VerticalGraph } from "./VerticalGraph";
 // import { holdings } from "../data/data";
-
+import { API } from "../config";
 const Holdings = () => {
   const[allHoldings,setAllHoldings] = useState([]);
   useEffect(()=>{
-    axios.get("http://localhost:3002/allHoldings", { withCredentials: true }).then((res)=>{
+    axios.get(`${API}/allHoldings`, { withCredentials: true }).then((res)=>{
       setAllHoldings(res.data);
     })
 
@@ -31,14 +31,14 @@ const Holdings = () => {
       <div className="order-table">
         <table>
           <tr>
-            <th>Instrument</th>
+            {/* <th>Instrument</th>
             <th>Qty.</th>
             <th>Avg. cost</th>
             <th>LTP</th>
             <th>Cur. val</th>
             <th>P&L</th>
             <th>Net chg.</th>
-            <th>Day chg.</th>
+            <th>Day chg.</th> */}
           </tr>
           {allHoldings.map((stock, index) => {
             const curValue = stock.price * stock.qty;
