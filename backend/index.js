@@ -8,6 +8,9 @@ const PORT = process.env.PORT || 3002;
 const url = process.env.MONGO_URL;
 const app = express();
 const session = require("express-session");
+const path = require("path");
+const storePkg = require("connect-mongo");
+const MongoStore = storePkg.MongoStore || storePkg.default || storePkg;
 const passport = require("passport");
 const { UserModel } = require("./model/UserModel");
 const bodyParser = require("body-parser");
@@ -180,11 +183,18 @@ app.use(bodyParser.json());
 //   });
 //   res.send("Done!");
 // });
+app.set("trust proxy", 1); // Render proxy ke peeche secure cookie ke liye
 app.use(session({
   secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, maxAge: 24 * 60 * 60 * 1000 },
+  store: MongoStore.create({ mongoUrl: url }),
+  cookie: {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: Boolean(process.env.RENDER),
+    maxAge: 24 * 60 * 60 * 1000,
+  },
 }));
 app.use(passport.initialize());
 app.use(passport.session());
@@ -249,6 +259,18 @@ app.post("/newOrder", isLoggedIn, async (req, res) => {
 app.get("/myOrders", isLoggedIn, async (req, res) => {
   res.json(await OrdersModel.find({ userId: req.user._id }));
 });
+
+// React builds serve karo (API routes ke baad hi rehna chahiye)
+const dashboardBuild = path.join(__dirname, "../dashboard/build");
+const frontendBuild = path.join(__dirname, "../frontend/build");
+
+app.use("/dashboard", express.static(dashboardBuild));
+app.get("/dashboard{/*splat}", (req, res) =>
+  res.sendFile(path.join(dashboardBuild, "index.html")));
+
+app.use(express.static(frontendBuild));
+app.get("/{*splat}", (req, res) =>
+  res.sendFile(path.join(frontendBuild, "index.html")));
 
 mongoose.connect(url)
   .then(() => {
